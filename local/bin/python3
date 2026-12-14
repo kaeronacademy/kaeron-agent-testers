@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Local runs only: on Windows `python3` is usually the Microsoft Store placeholder.
+# The template's scripts and the agent's tool grants say `python3`, so send it to the
+# real Python that run-local.ps1 found (one with Pillow).
+real="$(cygpath -u "${REAL_PYTHON:?REAL_PYTHON must point to python.exe}")"
+case "$real" in *.exe) ;; *) echo "REAL_PYTHON must be python.exe, not '$real'" >&2; exit 127 ;; esac
+exec "$real" "$@"

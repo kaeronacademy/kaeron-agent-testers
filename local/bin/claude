@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Local runs only. Stands in front of Claude Code for scripts/android/run_agent.sh.
+# The tester agent reads text written by the app under test, so on this PC it must not
+# inherit your own Claude Code setup: no user settings or permission rules, no plugins,
+# hooks or MCP servers, no link to a Claude Code session that started this run, and no
+# tokens, keys or passwords from your environment. It only gets the tools run_agent.sh
+# grants (adb, the screen and type scripts, reads of the briefs, writes under results/),
+# and its session is not saved. Your normal Claude login is used; no token or API key.
+real="$(cygpath -u "${REAL_CLAUDE:?REAL_CLAUDE must point to claude.exe}")"
+case "$real" in *.exe) ;; *) echo "REAL_CLAUDE must be claude.exe, not '$real'" >&2; exit 127 ;; esac
+for v in $(compgen -e); do
+  case "$v" in
+    CLAUDE*|ANTHROPIC*|*TOKEN*|*SECRET*|*PASSWORD*|*PASSWD*|*_KEY|*_KEY_*|*APIKEY*|*CREDENTIAL*) unset "$v" ;;
+  esac
+done
+exec "$real" --setting-sources project --strict-mcp-config --permission-mode default \
+  --no-session-persistence "$@"
